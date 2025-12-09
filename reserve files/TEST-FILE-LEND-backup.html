@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progressive Minesweeper - Base Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tile-size: 45px;
+      --tile-gap: 4px;
+      
+      /* Base.org inspired color palette - Light theme */
+      --color-bg: #ffffff;
+      --color-bg-secondary: #f8f9fa;
+      --color-panel: #ffffff;
+      --color-panel-hover: #f8f9fa;
+      --color-text: #000000;
+      --color-text-secondary: #6b7280;
+      --color-text-muted: #9ca3af;
+      --tile-border: #e5e7eb;
+      --tile-closed: #f3f4f6;
+      --tile-open: #ffffff;
+      --tile-flag: #ef4444;
+      --tile-mine: #f59e0b;
+      --tile-hover: #e5e7eb;
+      
+      /* Base.org accent colors - blue */
+      --accent: #0052ff;
+      --accent-hover: #0047e0;
+      --accent-gradient: linear-gradient(135deg, #0052ff 0%, #0052ff 100%);
+      --btn-disabled-bg: #f3f4f6;
+      --btn-disabled-text: #9ca3af;
+      
+      /* Border and shadow */
+      --border-color: #e5e7eb;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 82, 255, 0.15);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .app {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 40px 32px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 40px;
+      min-height: 100vh;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 20px;
+      color: var(--color-text-secondary);
+      margin: 0;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .status {
+      font-size: 16px;
+      color: var(--color-text-secondary);
+      padding: 16px 20px;
+      background: var(--color-bg-secondary);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      font-weight: 500;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--color-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel:hover {
+      border-color: var(--accent);
+      background: var(--color-panel-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 16px 0;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-content {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+    }
+
+    .instructions-list {
+      margin: 0;
+      padding-left: 24px;
+      line-height: 1.8;
+      color: var(--color-text-secondary);
+    }
+
+    .instructions-list li {
+      margin-bottom: 10px;
+    }
+
+    .instructions-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .instructions-list strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .ctrl {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl select {
+      padding: 12px 16px;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--color-text);
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl select:hover {
+      border-color: var(--accent);
+      background: var(--color-panel);
+    }
+
+    .ctrl select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-md);
+      letter-spacing: -0.01em;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 82, 255, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #saveBtn:disabled {
+      background: var(--btn-disabled-bg);
+      color: var(--btn-disabled-text);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #saveBtn:disabled:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, var(--tile-size));
+      grid-auto-rows: var(--tile-size);
+      gap: var(--tile-gap);
+      padding: 24px;
+      background: var(--color-panel);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      width: max-content;
+      max-width: 100%;
+      overflow: auto;
+    }
+
+    .boards {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .board-body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 20px;
+    }
+
+    .board-header {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .stats-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      white-space: nowrap;
+      color: var(--color-text-secondary);
+    }
+
+    .stats-item .label {
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .stats-item span:not(.label) {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .board-header .stats-item:first-child span:not(.label),
+    .board-header .stats-item:nth-child(2) span:not(.label) {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .board.completed .grid,
+    .grid.completed {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .history .board {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    .history .board .board-header {
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tile {
+      width: var(--tile-size);
+      height: var(--tile-size);
+      border: 1px solid var(--tile-border);
+      background: var(--tile-closed);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      font-weight: 700;
+      font-size: 22px;
+      border-radius: 6px;
+      line-height: 1;
+      transition: all 0.1s ease;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .tile:hover {
+      background: var(--tile-hover);
+      border-color: var(--accent);
+      box-shadow: 0 2px 4px rgba(0, 82, 255, 0.1);
+    }
+
+    .tile.revealed {
+      background: var(--tile-open);
+      border-color: var(--border-color);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .tile.mine.revealed {
+      background: #fef3c7;
+      border-color: var(--tile-mine);
+      position: relative;
+    }
+
+    .tile.mine.revealed::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('./images/image.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .tile.flag::after {
+      content: "⚑";
+      color: var(--tile-flag);
+      font-size: 28px;
+    }
+
+    .num-1 { color: #60a5fa; }
+    .num-2 { color: #34d399; }
+    .num-3 { color: #f87171; }
+    .num-4 { color: #ffaa00; }
+    .num-5 { color: #a78bfa; }
+    .num-6 { color: #f472b6; }
+    .num-7 { color: #22d3ee; }
+    .num-8 { color: #d1d5db; }
+
+    .stats {
+      background: var(--color-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-width: 200px;
+      display: grid;
+      gap: 12px;
+      height: max-content;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats .label {
+      color: var(--color-text-muted);
+      margin-right: 8px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 18px;
+    }
+
+    .board-header {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
+      
+      .sidebar {
+        order: -1;
+      }
+
+      .header h1 {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-content">
+        <h1>Progressive Minesweeper</h1>
+        <p class="header-subtitle">Master the challenge: 6×6 → 8×8 → 10×10 → 12×12</p>
+      </div>
+      <div id="status" class="status">Click a cell to start. Right-click to flag.</div>
+    </header>
+
+    <div class="sidebar">
+      <div class="panel difficulty-panel">
+        <h2 class="panel-title">Difficulty</h2>
+        <div class="panel-content">
+          <label class="ctrl">
+            Mine density:
+            <select id="densitySelect">
+              <option value="0.12">Low (12%)</option>
+              <option value="0.16" selected>Normal (16%)</option>
+              <option value="0.20">High (20%)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel controls-panel">
+        <h2 class="panel-title">Game Controls</h2>
+        <div class="panel-content">
+          <div class="button-group">
+            <button id="newGameBtn" type="button">New Game</button>
+            <button id="saveBtn" type="button" disabled>Save Progress</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel instructions-panel">
+        <h2 class="panel-title">How to Play</h2>
+        <div class="panel-content">
+          <ul class="instructions-list">
+            <li><strong>Left-click</strong> a cell to reveal it</li>
+            <li><strong>Right-click</strong> to place or remove a flag</li>
+            <li>Numbers show how many mines are nearby</li>
+            <li>Open all safe cells to complete the level</li>
+            <li>Complete levels to progress: 6×6 → 8×8 → 10×10 → 12×12</li>
+            <li>Save your progress every 5 moves</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <div class="boards">
+        <div class="board current">
+          <div class="board-header">
+            <span class="stats-item">Current Level: <span id="hudLevel">1</span></span>
+            <span class="stats-item">Board: <span id="hudSize">6×6</span></span>
+            <span class="stats-item"><span class="label">Moves:</span> <span id="hudMoves">0</span></span>
+            <span class="stats-item"><span class="label">Time:</span> <span id="hudTime">00:00</span></span>
+          </div>
+          <div class="board-body">
+            <div id="grid" class="grid" aria-label="Game board"></div>
+          </div>
+        </div>
+        <div id="historyBoards" class="history"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const app = new ProgressiveMinesweeperApp({
+        gridElementId: 'grid',
+        statusElementId: 'status',
+        newGameButtonId: 'newGameBtn',
+        densitySelectId: 'densitySelect',
+        historyBoardsElementId: 'historyBoards'
+      });
+      
+      // Override render method to use image instead of emoji for mines
+      const originalRender = app.render.bind(app);
+      app.render = function() {
+        originalRender();
+        // Remove emoji text from mine tiles and let CSS handle the image
+        const mineTiles = this.$grid.querySelectorAll('.tile.mine.revealed');
+        mineTiles.forEach(tile => {
+          if (tile.textContent === '💣') {
+            tile.textContent = '';
+          }
+        });
+      };
+      
+      app.init();
+      window._minesweeper = app; // for debugging in console
+    });
+  </script>
+</body>
+</html>
+

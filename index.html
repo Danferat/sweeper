@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BASE SWEEPER - игра Сапёр с Web3 интеграцией на блокчейне Base. Прогрессивные уровни: 6×6 → 8×8 → 10×10 → 12×12. Сохраняйте прогресс в блокчейне!" />
+  <meta name="keywords" content="minesweeper, сапёр, web3, blockchain, base, ethereum, game, игра" />
+  <meta name="author" content="Progressive Minesweeper" />
+  <meta property="og:title" content="BASE SWEEPER - Web3 on Base" />
+  <meta property="og:description" content="Игра Сапёр с интеграцией Web3 на блокчейне Base. Прогрессивные уровни и сохранение в блокчейне!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/images/image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>BASE SWEEPER - Web3 на Base | Игра Сапёр</title>
+  <link rel="icon" type="image/png" href="./assets/images/image.png" />
+  <link rel="apple-touch-icon" href="./assets/images/image.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* Web3 Wallet Connection Styles - Compact Header Version */
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-wallet {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .wallet-status-compact {
+      display: flex;
+      align-items: center;
+    }
+
+    .wallet-status-compact .wallet-connected {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--color-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .wallet-status-compact .wallet-connected:hover {
+      border-color: var(--accent);
+      background: var(--color-bg-secondary);
+    }
+
+    .wallet-status-compact .wallet-address {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', monospace;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .wallet-status-compact .wallet-status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    .wallet-status-compact .connect-wallet-btn {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .wallet-status-compact .connect-wallet-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 82, 255, 0.3);
+    }
+
+    .network-status-compact {
+      display: none;
+    }
+
+    /* Wallet Dropdown Panel */
+    .wallet-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 280px;
+      background: var(--color-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 16px;
+      display: none;
+      z-index: 1000;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .wallet-dropdown.show {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .wallet-dropdown-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+
+    .wallet-avatar {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .wallet-avatar-main {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .wallet-avatar-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .wallet-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wallet-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wallet-address-full {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      font-family: 'Inter', monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wallet-dropdown-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wallet-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--color-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .wallet-action-btn:hover {
+      background: var(--color-bg-secondary);
+      border-color: var(--accent);
+    }
+
+    .wallet-action-btn.disconnect-btn {
+      color: #ef4444;
+      border-color: #fee2e2;
+    }
+
+    .wallet-action-btn.disconnect-btn:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .wallet-action-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .header-wallet {
+      position: relative;
+    }
+
+    .wallet-status {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wallet-connected {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--color-bg-secondary);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .wallet-address {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .wallet-status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .wallet-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .wallet-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .wallet-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .wallet-btn.secondary {
+      background: transparent;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .wallet-btn.secondary:hover {
+      background: var(--color-bg-secondary);
+    }
+
+    .connect-wallet-btn {
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .connect-wallet-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 82, 255, 0.3);
+    }
+
+    .wallet-disconnected {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .wallet-disconnected p {
+      color: var(--color-text-muted);
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .network-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-top: 8px;
+    }
+
+    .network-status.connected {
+      color: var(--accent);
+    }
+
+    .network-status.error {
+      color: #ef4444;
+    }
+
+    .web3-info {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .web3-info p {
+      margin: 6px 0;
+      line-height: 1.5;
+    }
+
+    .tx-status {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--color-bg-secondary);
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .tx-status.show {
+      display: block;
+    }
+
+    .tx-status.pending {
+      border-left: 3px solid #f59e0b;
+    }
+
+    .tx-status.success {
+      border-left: 3px solid var(--accent);
+    }
+
+    .tx-status.error {
+      border-left: 3px solid #ef4444;
+    }
+
+    .tx-link {
+      color: var(--accent);
+      text-decoration: none;
+      margin-left: 8px;
+    }
+
+    .tx-link:hover {
+      text-decoration: underline;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Footer Styles */
+    .footer {
+      grid-column: 1 / -1;
+      margin-top: 60px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+    }
+
+    .footer-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--color-panel);
+      color: var(--color-text);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .footer-link:hover {
+      border-color: var(--accent);
+      background: var(--color-bg-secondary);
+      color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .footer-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer-base {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .footer-base-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+
+    .footer-base-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .footer-base-logo:hover {
+      transform: scale(1.1);
+    }
+
+    .footer-base-logo svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .footer-links {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .footer-base {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div class="header-content">
+          <div class="header-brand">
+            <img src="./assets/images/Airbrush-IMAGE-ENHANCER-1764871287123-1764871287123.jpg" alt="Base Sweeper Logo" class="header-logo" />
+            <h1>BASE SWEEPER</h1>
+          </div>
+          
+          <!-- Wallet Connection in Header (Top Right) -->
+          <div class="header-wallet">
+            <div id="walletStatus" class="wallet-status-compact"></div>
+            <div id="networkStatus" class="network-status-compact"></div>
+            
+            <!-- Wallet Dropdown Panel -->
+            <div id="walletDropdown" class="wallet-dropdown">
+              <div class="wallet-dropdown-header">
+                <div class="wallet-avatar">
+                  <div class="wallet-avatar-main"></div>
+                  <div class="wallet-avatar-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
+                      <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
+                      <path d="M2 17L12 22L22 17V12L12 17L2 12V17Z"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="wallet-info">
+                  <div class="wallet-name" id="walletName">Wallet</div>
+                  <div class="wallet-address-full" id="walletAddressFull"></div>
+                </div>
+              </div>
+              <div class="wallet-dropdown-actions">
+                <button id="disconnectWalletBtn" class="wallet-action-btn disconnect-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                  Disconnect
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="header-subtitle">Master the challenge: 6×6 → 8×8 → 10×10 → 12×12 • Powered by Base</p>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Click a cell to start. Right-click to flag. Connect your wallet to save on-chain!</div>
+      <div id="txStatus" class="tx-status"></div>
+    </header>
+
+    <div class="sidebar">
+      <div class="panel difficulty-panel">
+        <h2 class="panel-title">Difficulty</h2>
+        <div class="panel-content">
+          <label class="ctrl">
+            Mine density:
+            <select id="densitySelect">
+              <option value="0.12">Low (12%)</option>
+              <option value="0.16" selected>Normal (16%)</option>
+              <option value="0.20">High (20%)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel controls-panel">
+        <h2 class="panel-title">Game Controls</h2>
+        <div class="panel-content">
+          <div class="button-group">
+            <button id="newGameBtn" type="button" aria-label="Start a new game">New Game</button>
+            <button id="saveBtn" type="button" disabled aria-label="Save game progress to blockchain">Save Progress</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel instructions-panel">
+        <h2 class="panel-title">How to Play</h2>
+        <div class="panel-content">
+          <ul class="instructions-list">
+            <li><strong>Left-click</strong> a cell to reveal it</li>
+            <li><strong>Right-click</strong> to place or remove a flag</li>
+            <li>Numbers show how many mines are nearby</li>
+            <li>Open all safe cells to complete the level</li>
+            <li>Complete levels to progress: 6×6 → 8×8 → 10×10 → 12×12</li>
+            <li>Save your progress every 5 moves (requires wallet)</li>
+            <li>Wins are automatically recorded on-chain</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <div class="boards">
+        <div class="board current">
+          <div class="board-header">
+            <span class="stats-item">Current Level: <span id="hudLevel">1</span></span>
+            <span class="stats-item">Board: <span id="hudSize">6×6</span></span>
+            <span class="stats-item"><span class="label">Moves:</span> <span id="hudMoves">0</span></span>
+            <span class="stats-item"><span class="label">Time:</span> <span id="hudTime">00:00</span></span>
+          </div>
+          <div class="board-body">
+            <div id="grid" class="grid" role="grid" aria-label="Minesweeper game board" tabindex="0"></div>
+          </div>
+        </div>
+        <div id="historyBoards" class="history"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h2 class="footer-title">Sweep your Base</h2>
+        </div>
+        
+        <div class="footer-links">
+          <a href="#" class="footer-link" id="twitterLink" target="_blank" rel="noopener noreferrer" aria-label="Follow on X (Twitter)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+          
+          <div class="footer-base">
+            <span class="footer-base-text">Build on Base for Base</span>
+            <a href="https://base.org" target="_blank" rel="noopener noreferrer" class="footer-base-logo" aria-label="Base.org">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#0052FF"/>
+                <path d="M2 17L12 22L22 17V12L12 17L2 12V17Z" fill="#0052FF"/>
+                <path d="M2 12L12 17L22 12L12 7L2 12Z" fill="#0052FF" opacity="0.6"/>
+              </svg>
+            </a>
+          </div>
+          
+          <!-- TODO: Укажите ссылку на ваш GitHub профиль -->
+          <a href="#" class="footer-link" id="githubLink" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Load ethers.js for Web3 interactions -->
+  <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js" defer></script>
+  <script src="./js/web3-manager.js" defer></script>
+  <script src="./js/web3-ui.js" defer></script>
+  <script src="./js/game.js" defer></script>
+  <script>
+    // ============================================
+    // CONTRACT CONFIGURATION
+    // ============================================
+    // After deploying your contract, set these values:
+    const CONTRACT_CONFIG = {
+      // Set your deployed contract address here:
+      address: null, // Example: "0x1234567890123456789012345678901234567890"
+      
+      // Load ABI from file or define inline
+      // Option 1: Load from file (requires web server, not file://)
+      abiUrl: './contracts/CONTRACT-ABI.json',
+      
+      // Option 2: Define inline (uncomment and use this if loading from file doesn't work)
+      // abi: [/* paste ABI here */]
+    };
+
+    // ============================================
+    // FOOTER LINKS CONFIGURATION
+    // ============================================
+    // Укажите ваши ссылки здесь:
+    const FOOTER_LINKS = {
+      twitter: 'https://x.com/MrDanferat', // X (Twitter) профиль
+      github: '#'   // TODO: Укажите ссылку на ваш GitHub профиль, например: 'https://github.com/yourusername'
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Setup footer links
+      const twitterLink = document.getElementById('twitterLink');
+      const githubLink = document.getElementById('githubLink');
+      if (twitterLink) twitterLink.href = FOOTER_LINKS.twitter;
+      if (githubLink) githubLink.href = FOOTER_LINKS.github;
+
+      // Initialize Web3 Manager
+      const web3Manager = new Web3Manager();
+      
+      // Initialize Game App
+      const app = new ProgressiveMinesweeperApp({
+        gridElementId: 'grid',
+        statusElementId: 'status',
+        newGameButtonId: 'newGameBtn',
+        densitySelectId: 'densitySelect',
+        historyBoardsElementId: 'historyBoards'
+      });
+      
+      // Integrate Web3 with Game App
+      app.web3Manager = web3Manager;
+      
+      // Image rendering is now handled directly in script.js render method
+      
+      app.init();
+      
+      // Initialize Web3 UI with contract initialization callback
+      initWeb3UI(web3Manager, async () => {
+        // Initialize contract after wallet connection
+        if (CONTRACT_CONFIG.address) {
+          try {
+            let contractABI = CONTRACT_CONFIG.abi;
+            
+            // Try to load ABI from file if not defined inline
+            if (!contractABI && CONTRACT_CONFIG.abiUrl) {
+              try {
+                const response = await fetch(CONTRACT_CONFIG.abiUrl);
+                contractABI = await response.json();
+              } catch (error) {
+                console.warn('Could not load ABI from file:', error);
+                console.warn('Please define ABI inline in CONTRACT_CONFIG.abi');
+              }
+            }
+            
+            if (contractABI) {
+              web3Manager.initContract(CONTRACT_CONFIG.address, contractABI);
+              console.log('Contract initialized:', CONTRACT_CONFIG.address);
+            } else {
+              console.warn('Contract ABI not loaded. Please configure CONTRACT_CONFIG.');
+            }
+          } catch (error) {
+            console.error('Error initializing contract:', error);
+          }
+        } else {
+          console.warn('Contract address not configured. Set CONTRACT_CONFIG.address after deploying.');
+        }
+      });
+      
+      window._minesweeper = app;
+      window._web3Manager = web3Manager;
+    });
+  </script>
+</body>
+</html>
+

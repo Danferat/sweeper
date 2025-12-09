@@ -1,0 +1,23 @@
+{
+  "name": "Progressive Minesweeper",
+  "short_name": "Minesweeper",
+  "description": "Progressive Minesweeper - игра Сапёр с Web3 интеграцией на блокчейне Base",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/images/image.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/images/image.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
